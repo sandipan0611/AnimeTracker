@@ -1,5 +1,6 @@
 const { pool } = require('./db');
 const { sendJson, readBody } = require('./http');
+const { fetchAnimeGenres } = require('./hianime');
 
 function clampEpisodes(episodes, totalEpisodes) {
   const num = Math.max(0, Number(episodes || 0));
@@ -7,6 +8,16 @@ function clampEpisodes(episodes, totalEpisodes) {
     return Math.min(num, Number(totalEpisodes));
   }
   return num;
+}
+
+function parseGenres(raw) {
+  if (Array.isArray(raw)) return raw;
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 function formatTrackedRow(row) {
@@ -23,6 +34,7 @@ function formatTrackedRow(row) {
     episodesWatched: row.episodes_watched,
     rating: row.rating,
     notes: row.notes,
+    genres: parseGenres(row.genres),
     updatedAt: row.updated_at
   };
 }
@@ -60,10 +72,13 @@ async function handleTrackedRoutes(req, res, pathname, user) {
 
     const totalEpisodes = body.totalEpisodes ?? null;
     const episodesWatched = clampEpisodes(body.episodesWatched, totalEpisodes);
+    const genres = Array.isArray(body.genres) && body.genres.length > 0
+      ? body.genres
+      : await fetchAnimeGenres(body.url);
 
     await pool.query(`
-      INSERT INTO tracked (id, user_id, title, url, poster, type, total_episodes, status, is_favourite, episodes_watched, rating, notes, updated_at)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+      INSERT INTO tracked (id, user_id, title, url, poster, type, total_episodes, status, is_favourite, episodes_watched, rating, notes, genres, updated_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
       ON CONFLICT (id, user_id) DO UPDATE SET
         title = EXCLUDED.title,
         url = EXCLUDED.url,
@@ -75,6 +90,7 @@ async function handleTrackedRoutes(req, res, pathname, user) {
         episodes_watched = EXCLUDED.episodes_watched,
         rating = EXCLUDED.rating,
         notes = EXCLUDED.notes,
+        genres = EXCLUDED.genres,
         updated_at = NOW()
     `, [
       String(body.id),
@@ -88,7 +104,8 @@ async function handleTrackedRoutes(req, res, pathname, user) {
       Boolean(body.isFavourite),
       episodesWatched,
       body.rating ? Number(body.rating) : null,
-      body.notes || ''
+      body.notes || '',
+      JSON.stringify(genres)
     ]);
 
     sendJson(res, 200, { items: await getTrackedForUser(user) });

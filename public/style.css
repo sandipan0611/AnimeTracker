@@ -274,3 +274,40 @@ input.ep-input { width: 64px; text-align: center; }
 }
 .empty-state p { margin-bottom: 14px; }
 .hidden { display: none !important; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.panel h2 { font-size: 1.05rem; }
+.muted { color: var(--muted); font-size: 0.88rem; }
+
+.list-stack { display: flex; flex-direction: column; gap: 10px; }
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.genre-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.genre-tag {
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c4b5fd;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+.rec-msg {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+}

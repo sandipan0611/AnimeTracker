@@ -5,6 +5,8 @@ const { sendJson, serveStatic } = require('./src/http');
 const { getSessionUser, handleAuthRoutes } = require('./src/auth');
 const { fetchHianimeCatalog } = require('./src/hianime');
 const { handleTrackedRoutes } = require('./src/tracked');
+const { handleFriendsRoutes } = require('./src/friends');
+const { handleRecommendationsRoutes } = require('./src/recommendations');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -34,6 +36,22 @@ const server = http.createServer(async (req, res) => {
 
     if (await handleTrackedRoutes(req, res, pathname, user)) {
       return;
+    }
+
+    if (await handleFriendsRoutes(req, res, pathname, reqUrl, user)) {
+      return;
+    }
+
+    if (await handleRecommendationsRoutes(req, res, pathname, user)) {
+      return;
+    }
+
+    if (pathname === '/friends') {
+      return serveStatic(PUBLIC_DIR, '/friends.html', res);
+    }
+
+    if (pathname === '/recommendations') {
+      return serveStatic(PUBLIC_DIR, '/recommendations.html', res);
     }
 
     serveStatic(PUBLIC_DIR, pathname, res);

@@ -76,4 +76,23 @@ async function fetchHianimeCatalog({ q = '', letter = '', page = 1 }) {
   return parseHianimeHtml(html);
 }
 
-module.exports = { fetchHianimeCatalog };
+async function fetchAnimeGenres(animeUrl) {
+  if (!animeUrl || !animeUrl.startsWith('https://hianime.fm/')) return [];
+  try {
+    const res = await fetch(animeUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml'
+      }
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const matches = [...html.matchAll(/href="https:\/\/hianime\.fm\/genre\/[^"]+"[^>]*>([^<]+)</gi)];
+    const genres = [...new Set(matches.map(m => decodeHtmlEntities(m[1])).filter(Boolean))];
+    return genres.slice(0, 8);
+  } catch {
+    return [];
+  }
+}
+
+module.exports = { fetchHianimeCatalog, fetchAnimeGenres };

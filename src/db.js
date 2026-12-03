@@ -39,8 +39,36 @@ async function initDb() {
       episodes_watched INTEGER NOT NULL DEFAULT 0,
       rating INTEGER,
       notes TEXT DEFAULT '',
+      genres TEXT DEFAULT '[]',
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (id, user_id)
+    );
+
+    ALTER TABLE tracked ADD COLUMN IF NOT EXISTS genres TEXT DEFAULT '[]';
+
+    CREATE TABLE IF NOT EXISTS friendships (
+      id SERIAL PRIMARY KEY,
+      requester_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      addressee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (requester_id, addressee_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS recommendations (
+      id SERIAL PRIMARY KEY,
+      from_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      to_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      anime_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      url TEXT DEFAULT '',
+      poster TEXT DEFAULT '',
+      type TEXT DEFAULT 'TV',
+      total_episodes INTEGER,
+      genres TEXT DEFAULT '[]',
+      message TEXT DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
 }

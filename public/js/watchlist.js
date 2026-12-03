@@ -62,6 +62,7 @@ export function renderWatchlist() {
         <h3 class="card-title">
           <a href="${item.url || '#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>
         </h3>
+        ${(item.genres && item.genres.length > 0) ? `<div class="genre-tags">${item.genres.slice(0, 4).map(g => `<span class="genre-tag">${escapeHtml(g)}</span>`).join('')}</div>` : ''}
         <div class="controls">
           <div class="control-row">
             <select class="status-select" aria-label="Watch status">
@@ -79,7 +80,10 @@ export function renderWatchlist() {
               ${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}" ${Number(item.rating) === n ? 'selected' : ''}>${n}/10</option>`).join('')}
             </select>
           </div>
-          <button class="btn danger remove-btn">Remove</button>
+          <div class="control-row">
+            <button class="btn rec-btn" style="flex: 1;" title="Recommend to a friend">🎁 Recommend</button>
+            <button class="btn danger remove-btn">Remove</button>
+          </div>
         </div>
       </div>
     `;
@@ -116,6 +120,7 @@ export function renderWatchlist() {
     card.querySelector('.rating-select').addEventListener('change', e => {
       updateTracked(item.id, { rating: e.target.value ? Number(e.target.value) : null });
     });
+    card.querySelector('.rec-btn').addEventListener('click', () => recommendToFriend(item));
     card.querySelector('.remove-btn').addEventListener('click', () => removeTracked(item.id));
 
     watchlistGrid.appendChild(card);
@@ -175,6 +180,44 @@ async function removeTracked(id) {
     const data = await api(`/api/tracked/${encodeURIComponent(id)}`, { method: 'DELETE' });
     state.tracked = data.items;
     renderWatchlist();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function recommendToFriend(item) {
+  try {
+    const data = await api('/api/friends');
+    const friends = data.friends || [];
+    if (friends.length === 0) {
+      alert('You have no friends yet. Go to the Friends page to add friends first!');
+      return;
+    }
+    const list = friends.map((f, i) => `${i + 1}. ${f.username}`).join('\n');
+    const choice = prompt(`Recommend "${item.title}" to which friend? Enter number:\n${list}`);
+    if (!choice) return;
+    const idx = Number(choice) - 1;
+    const friend = friends[idx];
+    if (!friend) {
+      alert('Invalid selection.');
+      return;
+    }
+    const message = prompt(`Optional message for ${friend.username}:`) || '';
+    await api('/api/recommendations', {
+      method: 'POST',
+      body: JSON.stringify({
+        toUserId: friend.id,
+        animeId: item.id,
+        title: item.title,
+        url: item.url,
+        poster: item.poster,
+        type: item.type,
+        totalEpisodes: item.totalEpisodes,
+        genres: item.genres || [],
+        message
+      })
+    });
+    alert(`Recommended "${item.title}" to ${friend.username}!`);
   } catch (err) {
     alert(err.message);
   }
