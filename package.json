@@ -1,0 +1,15 @@
+{
+  "name": "anime-watch-tracker",
+  "version": "1.0.0",
+  "description": "Anime Watch Tracker synced with hianime.fm catalog, PostgreSQL (Neon), and user-based access control.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

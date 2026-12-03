@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Watch Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">▶</span>
+      <div>
+        <h1>Anime Watch Tracker</h1>
+        <p class="subtitle">Catalog synced from hianime.fm (list only, no watch history)</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="watchlist" role="tab" aria-selected="true">
+        My Watchlist <span id="watchlist-count" class="badge">0</span>
+      </button>
+      <a href="https://hianime.fm" target="_blank" rel="noopener noreferrer" class="tab" style="text-decoration: none;">
+        Browse hianime.fm ↗
+      </a>
+    </nav>
+    <div class="auth-bar" id="auth-bar">
+      <form id="auth-form" class="auth-form">
+        <input type="text" id="auth-username" class="auth-input" placeholder="Username" required />
+        <input type="password" id="auth-password" class="auth-input" placeholder="Password" required />
+        <button type="submit" class="btn primary" data-mode="login">Sign In</button>
+        <button type="button" id="auth-register-btn" class="btn">Register</button>
+      </form>
+      <div id="auth-user-info" class="auth-user-info hidden">
+        <span id="auth-user-badge" class="abac-badge"></span>
+        <button type="button" id="auth-logout-btn" class="btn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Watchlist View -->
+    <section id="view-watchlist" class="view active">
+      <div class="home-search-box">
+        <form id="home-search-form" class="search-form home-search-form">
+          <input type="search" id="home-search-input" class="search-input" placeholder="Search hianime.fm to add anime..." />
+          <button type="submit" class="btn primary">Search</button>
+          <button type="button" id="home-search-clear" class="btn hidden">Clear</button>
+        </form>
+        <div id="home-search-status" class="status-msg hidden"></div>
+        <div id="home-search-results" class="grid hidden"></div>
+      </div>
+
+      <div class="stats-bar" id="stats-bar"></div>
+      <div class="toolbar">
+        <div class="filter-pills" id="status-filters">
+          <button class="pill active" data-status="All">All</button>
+          <button class="pill" data-status="Watch Later">Watch Later</button>
+          <button class="pill" data-status="Watched">Watched</button>
+          <button class="pill" data-status="Favourites">Favourites</button>
+        </div>
+        <input type="search" id="watchlist-search" class="search-input" placeholder="Filter my watchlist..." />
+      </div>
+      <div id="watchlist-grid" class="grid"></div>
+      <div id="watchlist-empty" class="empty-state hidden">
+        <p>No anime in this view yet.</p>
+        <a href="https://hianime.fm" target="_blank" rel="noopener noreferrer" class="btn primary" id="go-browse-btn" style="text-decoration: none; display: inline-block;">Browse hianime.fm ↗</a>
+      </div>
+    </section>
+
+    <!-- Browse hianime.fm View -->
+    <section id="view-browse" class="view">
+      <div class="toolbar">
+        <form id="browse-search-form" class="search-form">
+          <input type="search" id="browse-search-input" class="search-input" placeholder="Search anime on hianime.fm..." />
+          <button type="submit" class="btn primary">Search</button>
+        </form>
+        <div class="pagination">
+          <button class="btn" id="prev-page" disabled>← Prev</button>
+          <span id="page-indicator">Page 1</span>
+          <button class="btn" id="next-page">Next →</button>
+        </div>
+      </div>
+      <div class="az-bar" id="az-bar"></div>
+      <div id="browse-status" class="status-msg hidden"></div>
+      <div id="browse-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
